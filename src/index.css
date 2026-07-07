@@ -1,7 +1,13 @@
 @import "tailwindcss";
 
+/*
+  Radius scale (locked): rounded-lg/xl for controls (buttons, inputs, chips),
+  rounded-2xl/3xl for containers (cards, modals, sections). Do not introduce
+  other radius values.
+*/
+
 @layer base {
-  html { font-family: system-ui, -apple-system, sans-serif; font-size: 17px; }
+  html { font-family: 'Plus Jakarta Sans Variable', system-ui, -apple-system, sans-serif; font-size: 17px; }
   body { @apply bg-slate-50 text-slate-900; }
   * { @apply box-border; }
   ::selection { @apply bg-purple-200 text-purple-900; }
@@ -11,4 +17,9 @@
   .scrollbar-hide { scrollbar-width: none; -ms-overflow-style: none; }
   .scrollbar-hide::-webkit-scrollbar { display: none; }
   .glass { @apply bg-white/80 backdrop-blur-md; }
+
+  /* Purple-tinted elevation — replaces generic black drop shadows on cards/modals */
+  .shadow-purple-sm { box-shadow: 0 2px 10px -2px rgba(124, 58, 237, 0.10); }
+  .shadow-purple-md { box-shadow: 0 8px 30px -8px rgba(124, 58, 237, 0.20); }
+  .shadow-purple-lg { box-shadow: 0 20px 50px -12px rgba(124, 58, 237, 0.28); }
 }

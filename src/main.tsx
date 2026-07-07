@@ -9,6 +9,7 @@ import { tokenStorage } from './api/client';
 import { exchangeFirebaseToken } from './api/auth';
 import { router } from './router';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import '@fontsource-variable/plus-jakarta-sans';
 import './index.css';
 
 // Firebase auth state ni Zustand store'ga ulash
