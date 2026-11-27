@@ -1,3 +1,4 @@
+import { toast } from '../../components/ui/Toast';
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Camera, ShieldCheck, MapPin, Clock, DollarSign, MessageCircle, Link2, Unlink, Play, Upload } from 'lucide-react';
@@ -28,7 +29,7 @@ interface NannyForm {
 }
 
 export default function NannyProfilePage() {
-  const { djangoUser, setDjangoUser } = useAuthStore();
+  const { djangoUser, patchUser } = useAuthStore();
   const [profile, setProfile]     = useState<Nanny | null>(null);
   const [form, setForm]           = useState<NannyForm>({
     name: '', phone: '', age: 25, experience: 1,
@@ -48,27 +49,36 @@ export default function NannyProfilePage() {
   const [tgError, setTgError]           = useState('');
   const [tgSuccess, setTgSuccess]       = useState('');
 
+  // Profilni faqat foydalanuvchi o'zgarganda (id) yuklaymiz. Avval butun `djangoUser` obyekti
+  // dependency edi: har bir yangilanishda qayta so'rov ketib, tahrir qilinayotgan forma o'chib ketardi.
+  const userId = djangoUser?.id;
   useEffect(() => {
-    if (!djangoUser) { setLoading(false); return; }
+    if (!userId) { setLoading(false); return; }
+    let alive = true;
     getMyNannyProfile()
       .then(p => {
+        if (!alive) return;
         setProfile(p);
-        setForm({
-          name:          djangoUser.name || '',
-          phone:         djangoUser.phone || '',
+        setForm(f => ({
+          ...f,
           age:           p.age,
           experience:    p.experience,
           hourly_rate:   p.hourly_rate,
           bio:           p.bio || '',
           location_name: p.location_name,
           skills:        p.skills as string[],
-        });
+        }));
       })
-      .catch(() => {
-        setForm(f => ({ ...f, name: djangoUser.name || '', phone: djangoUser.phone || '' }));
-      })
-      .finally(() => setLoading(false));
-  }, [djangoUser]);
+      .catch(() => { /* forma boshlang'ich qiymatlarda qoladi */ })
+      .finally(() => alive && setLoading(false));
+    return () => { alive = false; };
+  }, [userId]);
+
+  // Ism/telefon — store'dan; tahrir paytida o'zgartirmaymiz
+  useEffect(() => {
+    if (isEditing || !djangoUser) return;
+    setForm(f => ({ ...f, name: djangoUser.name || '', phone: djangoUser.phone || '' }));
+  }, [djangoUser?.name, djangoUser?.phone, isEditing]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const toggleSkill = (skill: string) => {
     setForm(f => ({
@@ -82,15 +92,15 @@ export default function NannyProfilePage() {
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) { alert('Rasm hajmi 5MB dan oshmasin'); return; }
+    if (file.size > 5 * 1024 * 1024) { toast.error('Rasm hajmi 5MB dan oshmasin'); return; }
     setPhotoUploading(true);
     try {
       const formData = new FormData();
       formData.append('photo', file);
       const updated = await api.patch<DjangoUser>('/api/auth/me/', formData);
-      setDjangoUser(updated);
+      patchUser(updated);
     } catch {
-      alert('Rasm yuklanmadi. Qayta urinib ko\'ring.');
+      toast.error('Rasm yuklanmadi. Qayta urinib ko\'ring.');
     } finally {
       setPhotoUploading(false);
       e.target.value = '';
@@ -100,7 +110,7 @@ export default function NannyProfilePage() {
   const handleVideoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 100 * 1024 * 1024) { alert('Video hajmi 100MB dan oshmasin'); return; }
+    if (file.size > 100 * 1024 * 1024) { toast.error('Video hajmi 100MB dan oshmasin'); return; }
     setVideoUploading(true);
     try {
       const formData = new FormData();
@@ -108,7 +118,7 @@ export default function NannyProfilePage() {
       const updated = await api.patch<Nanny>('/api/nannies/me/', formData);
       setProfile(updated);
     } catch {
-      alert("Video yuklanmadi. Qayta urinib ko'ring.");
+      toast.error("Video yuklanmadi. Qayta urinib ko'ring.");
     } finally {
       setVideoUploading(false);
       e.target.value = '';
@@ -118,7 +128,7 @@ export default function NannyProfilePage() {
   const handleSave = async () => {
     setSaving(true);
     try {
-      const [updated] = await Promise.all([
+      const [updated, savedProfile] = await Promise.all([
         api.patch<DjangoUser>('/api/auth/me/', { name: form.name, phone: form.phone }),
         updateMyNannyProfile({
           age:           form.age,
@@ -129,12 +139,13 @@ export default function NannyProfilePage() {
           skills:        form.skills as unknown as string[],
         }),
       ]);
-      setDjangoUser(updated);
+      patchUser(updated);
+      if (savedProfile) setProfile(savedProfile);
       setEditing(false);
       setSuccess(true);
       setTimeout(() => setSuccess(false), 3000);
     } catch {
-      alert('Saqlashda xatolik yuz berdi');
+      toast.error('Saqlashda xatolik yuz berdi');
     } finally {
       setSaving(false);
     }
@@ -147,7 +158,7 @@ export default function NannyProfilePage() {
     setTgSuccess('');
     try {
       const updated = await connectMyTelegram(tgToken.trim());
-      setDjangoUser({ ...djangoUser!, ...updated });
+      patchUser(updated);
       setTgToken('');
       setTgSuccess('Telegram muvaffaqiyatli ulandi!');
       setTimeout(() => setTgSuccess(''), 4000);
@@ -163,7 +174,7 @@ export default function NannyProfilePage() {
     setTgError('');
     try {
       await disconnectMyTelegram();
-      setDjangoUser({ ...djangoUser!, telegram_user_id: null });
+      patchUser({ telegram_user_id: null });
       setTgSuccess('Telegram ulanishi uzildi.');
       setTimeout(() => setTgSuccess(''), 3000);
     } catch {
@@ -302,8 +313,8 @@ export default function NannyProfilePage() {
       </Card>
       <Card padding="lg" className="mt-6">
         <div className="flex items-center gap-3 mb-5">
-          <div className="w-9 h-9 rounded-xl bg-blue-50 flex items-center justify-center">
-            <MessageCircle className="w-5 h-5 text-blue-500" />
+          <div className="w-9 h-9 rounded-xl bg-brand-50 flex items-center justify-center">
+            <MessageCircle className="w-5 h-5 text-brand-700" />
           </div>
           <div>
             <h3 className="text-base font-semibold text-slate-900">Telegram ulash</h3>
@@ -317,17 +328,17 @@ export default function NannyProfilePage() {
           </div>
         )}
         {tgSuccess && (
-          <div className="flex items-center gap-2 text-sm text-green-700 bg-green-50 border border-green-200 rounded-xl px-4 py-3 mb-4">
+          <div className="flex items-center gap-2 text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 mb-4">
             <ShieldCheck className="w-4 h-4 shrink-0" />{tgSuccess}
           </div>
         )}
 
         {djangoUser?.telegram_user_id ? (
-          <div className="flex items-center justify-between p-4 bg-blue-50 rounded-xl border border-blue-100">
+          <div className="flex items-center justify-between p-4 bg-brand-50/80 rounded-xl border border-brand-200/70">
             <div className="flex items-center gap-3">
-              <Link2 className="w-5 h-5 text-blue-500" />
+              <Link2 className="w-5 h-5 text-brand-700" />
               <div>
-                <p className="text-sm font-medium text-slate-900">Telegram ulangan ✅</p>
+                <p className="text-sm font-medium text-slate-900">Telegram ulangan ✓</p>
                 <p className="text-xs text-slate-500">ID: {djangoUser.telegram_user_id}</p>
               </div>
             </div>
@@ -339,7 +350,7 @@ export default function NannyProfilePage() {
           <div className="space-y-4">
             <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 text-sm text-slate-600 space-y-1.5">
               <p className="font-medium text-slate-700">Qanday ulash kerak?</p>
-              <p>1. <a href="https://t.me/Enagamuzbot" target="_blank" rel="noreferrer" className="text-blue-600 underline">@Enagamuzbot</a> ga o'ting</p>
+              <p>1. <a href="https://t.me/Enagamuzbot" target="_blank" rel="noreferrer" className="text-brand-700 font-semibold underline">@Enagamuzbot</a> ga o'ting</p>
               <p>2. <code className="bg-slate-200 px-1 rounded">/connect</code> buyrug'ini yuboring</p>
               <p>3. Tokenni quyidagi maydonga kiriting</p>
             </div>

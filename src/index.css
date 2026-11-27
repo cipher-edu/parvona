@@ -1,25 +1,327 @@
 @import "tailwindcss";
 
 /*
-  Radius scale (locked): rounded-lg/xl for controls (buttons, inputs, chips),
-  rounded-2xl/3xl for containers (cards, modals, sections). Do not introduce
-  other radius values.
+  Parvona (enagam.uz) dizayn tizimi
+  ----------------------------------
+  Asl brend rangi: Qirollik binafsha-indigo (brand-* / purple-*) +
+  salqin alebastr neytral (slate-*) + iliq qahrabo akcent (sun-*).
 */
 
+@theme {
+  --font-display: 'Bricolage Grotesque Variable', 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, monospace;
+
+  /* Asl Parvona / enagam.uz qirollik binafsha shkalasi */
+  --color-brand-50:  #f5f3ff;
+  --color-brand-100: #ede9fe;
+  --color-brand-200: #ddd6fe;
+  --color-brand-300: #c4b5fd;
+  --color-brand-400: #a78bfa;
+  --color-brand-500: #8b5cf6;
+  --color-brand-600: #7c3aed;
+  --color-brand-700: #6d28d9;
+  --color-brand-800: #5b21b6;
+  --color-brand-900: #4c1d95;
+  --color-brand-950: #1e103c;
+
+  /* purple-* bilan to'liq uyg'unlik */
+  --color-purple-50:  var(--color-brand-50);
+  --color-purple-100: var(--color-brand-100);
+  --color-purple-200: var(--color-brand-200);
+  --color-purple-300: var(--color-brand-300);
+  --color-purple-400: var(--color-brand-400);
+  --color-purple-500: var(--color-brand-500);
+  --color-purple-600: var(--color-brand-600);
+  --color-purple-700: var(--color-brand-700);
+  --color-purple-800: var(--color-brand-800);
+  --color-purple-900: var(--color-brand-900);
+  --color-purple-950: var(--color-brand-950);
+
+  /* Yagona salqin-indigo neytral shkalasi */
+  --color-slate-50:  #f8fafc;
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
+  --color-slate-950: #090d1a;
+
+  /* Akcent: iliq oltin-qahrabo (reyting yulduzlari va muhim belgilar) */
+  --color-sun-50:  #fffbeb;
+  --color-sun-100: #fef3c7;
+  --color-sun-200: #fde68a;
+  --color-sun-300: #fcd34d;
+  --color-sun-400: #f59e0b;
+  --color-sun-500: #d97706;
+  --color-sun-600: #b45309;
+}
+
 @layer base {
-  html { font-family: 'Plus Jakarta Sans Variable', system-ui, -apple-system, sans-serif; font-size: 17px; }
-  body { @apply bg-slate-50 text-slate-900; }
+  html {
+    font-family: var(--font-sans);
+    font-size: 17px;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body { @apply bg-slate-50 text-slate-900 antialiased; }
   * { @apply box-border; }
-  ::selection { @apply bg-purple-200 text-purple-900; }
+  ::selection { @apply bg-brand-200 text-brand-900; }
+
+  h1, h2 { font-family: var(--font-display); text-wrap: balance; }
+  h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-600);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled), [role="button"] { cursor: pointer; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
 
 @layer utilities {
   .scrollbar-hide { scrollbar-width: none; -ms-overflow-style: none; }
   .scrollbar-hide::-webkit-scrollbar { display: none; }
-  .glass { @apply bg-white/80 backdrop-blur-md; }
+  .glass { @apply bg-white/85 backdrop-blur-xl; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .ease-fluid { transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
 
-  /* Purple-tinted elevation — replaces generic black drop shadows on cards/modals */
-  .shadow-purple-sm { box-shadow: 0 2px 10px -2px rgba(124, 58, 237, 0.10); }
-  .shadow-purple-md { box-shadow: 0 8px 30px -8px rgba(124, 58, 237, 0.20); }
-  .shadow-purple-lg { box-shadow: 0 20px 50px -12px rgba(124, 58, 237, 0.28); }
+  /* Binafsha tusli yumshoq soyalar */
+  .shadow-purple-sm, .shadow-brand-sm { box-shadow: 0 2px 12px -2px rgba(76, 29, 149, 0.09); }
+  .shadow-purple-md, .shadow-brand-md { box-shadow: 0 10px 32px -8px rgba(76, 29, 149, 0.16); }
+  .shadow-purple-lg, .shadow-brand-lg { box-shadow: 0 24px 54px -14px rgba(76, 29, 149, 0.24); }
+
+  /* Mayin atmosfera qatlami (SVG shovqinsiz) */
+  .grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(50rem 24rem at 50% 0%, rgba(255, 255, 255, 0.04), transparent 70%);
+  }
+
+  /* Skip-link */
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 100;
+    padding: 0.6rem 1rem;
+    border-radius: 0.75rem;
+    background: var(--color-brand-700);
+    color: #fff;
+    font-weight: 600;
+    transition: top 0.15s;
+  }
+  .skip-link:focus { top: 1rem; }
+
+  /* Leaflet xarita boshqaruvlari, sokin plitka ohangi va popup dizayni */
+  .parvona-map .leaflet-tile-pane {
+    filter: saturate(0.48) contrast(0.96) brightness(1.02);
+  }
+  .parvona-map .leaflet-control-zoom {
+    border: 1px solid var(--color-slate-200) !important;
+    border-radius: 1rem !important;
+    overflow: hidden;
+    box-shadow: 0 10px 30px -8px rgba(76, 29, 149, 0.16) !important;
+  }
+  .parvona-map .leaflet-control-zoom a {
+    width: 36px !important;
+    height: 36px !important;
+    line-height: 36px !important;
+    color: var(--color-slate-800) !important;
+    background: rgba(255, 255, 255, 0.94) !important;
+    border-bottom-color: var(--color-slate-200) !important;
+    font-weight: 700 !important;
+  }
+  .parvona-map .leaflet-control-zoom a:hover {
+    background: var(--color-brand-50) !important;
+    color: var(--color-brand-700) !important;
+  }
+  .parvona-map .leaflet-popup-content-wrapper {
+    border-radius: 1.25rem !important;
+    padding: 0.25rem !important;
+    border: 1px solid var(--color-slate-200);
+    box-shadow: 0 18px 44px -10px rgba(76, 29, 149, 0.22) !important;
+  }
+  .parvona-map .leaflet-popup-tip {
+    box-shadow: none !important;
+  }
+  .parvona-pin-wrap {
+    background: transparent !important;
+    border: none !important;
+  }
+
+  /* Mobil pastki egri chiziqli navigatsiya (anim-tab-menu) */
+  @keyframes anim-tab-strok {
+    100% { stroke-dashoffset: 400; }
+  }
+
+  .anim-tab-wrap {
+    --anim-tab-bg: var(--color-brand-950);
+    --anim-tab-duration: 0.65s;
+    width: 100%;
+    max-width: 26rem;
+    margin: 0 auto;
+    pointer-events: auto;
+  }
+
+  .anim-tab-menu {
+    margin: 0;
+    display: flex;
+    width: 100%;
+    font-size: clamp(0.85rem, 2.8vw, 1.08rem);
+    padding: 0 1.25em;
+    position: relative;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--anim-tab-bg);
+    border-radius: 0.45em 0.45em 1.45em 1.45em;
+    list-style: none;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 18px 46px rgba(30, 16, 60, 0.42),
+      0 0 0 1px rgba(255, 255, 255, 0.08);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .anim-tab-slot {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 2;
+  }
+
+  .anim-tab-item {
+    all: unset;
+    width: 100%;
+    z-index: 2;
+    display: flex;
+    cursor: pointer;
+    position: relative;
+    border-radius: 50%;
+    align-items: center;
+    justify-content: center;
+    padding: 0.58em 0 0.78em;
+    will-change: transform;
+    transition: transform var(--timeOut, var(--anim-tab-duration)) cubic-bezier(0.32, 0.72, 0, 1);
+    color: rgba(255, 255, 255, 0.78);
+    text-decoration: none;
+    box-sizing: border-box;
+    min-width: 0;
+  }
+
+  .anim-tab-item::before {
+    content: "";
+    z-index: -1;
+    width: 3.45em;
+    height: 3.45em;
+    border-radius: 50%;
+    position: absolute;
+    transform: scale(0);
+    transition:
+      background-color var(--anim-tab-duration) cubic-bezier(0.32, 0.72, 0, 1),
+      transform var(--anim-tab-duration) cubic-bezier(0.32, 0.72, 0, 1);
+    background-color: var(--bgColorItem, var(--color-brand-600));
+    box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.45);
+  }
+
+  .anim-tab-item.is-active {
+    color: #ffffff;
+    transform: translate3d(0, -0.72em, 0);
+  }
+
+  .anim-tab-item.is-active::before {
+    transform: scale(1);
+  }
+
+  .anim-tab-icon {
+    width: 1.9em !important;
+    height: 1.9em !important;
+    stroke: currentColor !important;
+    fill: transparent !important;
+    stroke-width: 1.75 !important;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    overflow: visible;
+  }
+
+  .anim-tab-item.is-active .anim-tab-icon circle,
+  .anim-tab-item.is-active .anim-tab-icon line,
+  .anim-tab-item.is-active .anim-tab-icon path,
+  .anim-tab-item.is-active .anim-tab-icon polyline,
+  .anim-tab-item.is-active .anim-tab-icon rect {
+    stroke-dasharray: 400;
+    animation: anim-tab-strok 1.3s reverse;
+  }
+
+  .anim-tab-border {
+    left: 0;
+    bottom: 99%;
+    width: 8.8em;
+    height: 2.1em;
+    position: absolute;
+    will-change: transform;
+    background-color: var(--anim-tab-bg);
+    transition: transform var(--timeOut, var(--anim-tab-duration)) cubic-bezier(0.32, 0.72, 0, 1);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .anim-tab-svg {
+    width: 0;
+    height: 0;
+    position: absolute;
+    overflow: hidden;
+  }
+
+  .anim-tab-badge {
+    position: absolute;
+    top: 0.2em;
+    right: calc(50% - 1.5em);
+    min-width: 1.2em;
+    height: 1.2em;
+    padding: 0 0.3em;
+    border-radius: 999px;
+    background: var(--color-sun-500);
+    color: #fff;
+    font-size: 0.65em;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    box-shadow:
+      0 0 0 2px var(--anim-tab-bg),
+      0 3px 10px rgba(217, 119, 6, 0.45);
+    z-index: 3;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .anim-tab-border,
+    .anim-tab-item,
+    .anim-tab-item::before {
+      transition: none !important;
+    }
+    .anim-tab-item.is-active .anim-tab-icon * {
+      animation: none !important;
+    }
+  }
 }

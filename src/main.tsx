@@ -9,7 +9,10 @@ import { tokenStorage } from './api/client';
 import { exchangeFirebaseToken } from './api/auth';
 import { router } from './router';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { Toaster } from './components/ui/Toast';
+import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/plus-jakarta-sans';
+import '@fontsource-variable/jetbrains-mono';
 import './index.css';
 
 // Firebase auth state ni Zustand store'ga ulash
@@ -53,6 +56,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary>
       <RouterProvider router={router} />
+      <Toaster />
     </ErrorBoundary>
   </StrictMode>,
 );

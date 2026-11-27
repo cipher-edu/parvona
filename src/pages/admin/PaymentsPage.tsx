@@ -59,9 +59,9 @@ const PAYMENT_STATUS_LABEL: Record<string, string> = {
   cancelled: "Bekor",
 };
 const PROVIDER_COLOR: Record<string, string> = {
-  payme: 'text-blue-600 bg-blue-50',
-  click: 'text-green-600 bg-green-50',
-  uzum:  'text-purple-600 bg-purple-50',
+  payme: 'text-indigo-700 bg-indigo-50',
+  click: 'text-emerald-700 bg-emerald-50',
+  uzum:  'text-brand-700 bg-brand-50',
 };
 
 export default function PaymentsPage() {

@@ -24,10 +24,21 @@ export function getInitials(name: string) {
     .toUpperCase();
 }
 
-/** DiceBear orqali nom asosida deterministik avatar URL qaytaradi */
+/**
+ * Nom asosida lokal (tashqi servissiz) avatar: bosh harflar, brend rangida.
+ * Ism tashqi serverga yuborilmaydi.
+ */
 export function getGeneratedAvatarUrl(name: string): string {
-  const seed = encodeURIComponent(name);
-  return `https://api.dicebear.com/9.x/lorelei/svg?seed=${seed}&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf`;
+  const tones = ['#ede9fe', '#f1f5f9', '#fef3c7', '#d9ece7', '#f5e4d7'];
+  let h = 0;
+  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const bg = tones[h % tones.length];
+  const svg =
+    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'>` +
+    `<rect width='120' height='120' fill='${bg}'/>` +
+    `<text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' ` +
+    `font-family='system-ui,sans-serif' font-size='44' font-weight='700' fill='#4c1d95'>${getInitials(name)}</text></svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
 
 export function Avatar({ src, name = 'U', size = 'md', className = '' }: AvatarProps) {
@@ -47,7 +58,7 @@ export function Avatar({ src, name = 'U', size = 'md', className = '' }: AvatarP
 
   return (
     <div
-      className={`${sizes[size]} rounded-full bg-gradient-to-br from-purple-500 to-purple-700 text-white flex items-center justify-center font-bold shrink-0 ${className}`}
+      className={`${sizes[size]} rounded-full bg-gradient-to-br from-brand-600 to-brand-800 text-white flex items-center justify-center font-bold shrink-0 ${className}`}
     >
       {initials}
     </div>

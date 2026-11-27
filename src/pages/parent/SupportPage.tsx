@@ -56,7 +56,8 @@ export default function SupportPage() {
         setMessages(prev => [...prev, {
           id: msg.message_id,
           sender: { id: msg.sender_id, name: msg.sender_name, email: '', phone: '',
-            photo: null, role: msg.sender_role as 'parent' | 'nanny' | 'admin',
+            photo: null, telegram_user_id: null,
+            role: msg.sender_role as 'parent' | 'nanny' | 'admin',
             is_active: true, created_at: '',
           },
           text: msg.text,

@@ -30,7 +30,7 @@ const PLANS = [
     label: 'Yillik',
     price: 449_000,
     period: '/yil',
-    desc: 'Taxminan 37,400 so\'m/oy — 24% tejash',
+    desc: "Taxminan 37,400 so'm/oy - 24% tejash",
     highlight: true,
   },
 ];
@@ -69,14 +69,14 @@ export default function ProPage() {
   if (isPro || success) {
     return (
       <div className="p-6 lg:p-8 max-w-xl">
-        <PageHeader title="Parvona Pro" subtitle="Siz Pro enagasiz!" />
+        <PageHeader title="Parvona Pro" subtitle="Pro maqomingiz faol" />
         <motion.div
           initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           className="rounded-3xl bg-gradient-to-br from-amber-400 to-orange-500 p-8 text-center text-white"
         >
           <Crown className="w-16 h-16 mx-auto mb-4 drop-shadow-lg" />
-          <p className="text-2xl font-extrabold mb-2">Pro Status Faol!</p>
+          <p className="text-2xl font-extrabold mb-2">Pro Status Faol</p>
           <p className="text-amber-100 mb-4">
             Reja: {status?.plan === 'monthly' ? 'Oylik' : 'Yillik'}
           </p>
@@ -106,7 +106,7 @@ export default function ProPage() {
 
   return (
     <div className="p-6 lg:p-8 max-w-xl">
-      <PageHeader title="Parvona Pro" subtitle="Ko'proq buyurtma oling — Pro bo'ling" />
+      <PageHeader title="Parvona Pro" subtitle="Ko'proq buyurtma oling, Pro maqomiga o'ting" />
 
       {/* Hero */}
       <motion.div

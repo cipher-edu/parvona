@@ -10,23 +10,23 @@ interface BadgeProps {
 }
 
 const variants: Record<BadgeVariant, string> = {
-  purple: 'bg-purple-100 text-purple-700',
-  green:  'bg-green-100 text-green-700',
-  red:    'bg-red-100 text-red-600',
-  yellow: 'bg-yellow-100 text-yellow-700',
-  blue:   'bg-sky-100 text-sky-700',
-  slate:  'bg-slate-100 text-slate-600',
-  orange: 'bg-orange-100 text-orange-700',
+  purple: 'bg-brand-100 text-brand-800',
+  green:  'bg-emerald-100/90 text-emerald-800',
+  red:    'bg-red-100 text-red-700',
+  yellow: 'bg-amber-100 text-amber-800',
+  blue:   'bg-indigo-100 text-indigo-800',
+  slate:  'bg-slate-100 text-slate-700',
+  orange: 'bg-amber-100/80 text-amber-900',
 };
 
 const dotColors: Record<BadgeVariant, string> = {
-  purple: 'bg-purple-500',
-  green:  'bg-green-500',
-  red:    'bg-red-500',
-  yellow: 'bg-yellow-500',
-  blue:   'bg-sky-500',
-  slate:  'bg-slate-400',
-  orange: 'bg-orange-500',
+  purple: 'bg-brand-600',
+  green:  'bg-emerald-600',
+  red:    'bg-red-600',
+  yellow: 'bg-amber-500',
+  blue:   'bg-indigo-600',
+  slate:  'bg-slate-500',
+  orange: 'bg-amber-700',
 };
 
 export function Badge({ variant = 'slate', size = 'sm', dot = false, children }: BadgeProps) {

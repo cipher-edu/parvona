@@ -1,3 +1,4 @@
+import { toast } from '../../components/ui/Toast';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
@@ -40,7 +41,7 @@ export default function NannyBookingsPage() {
     try {
       const updated = await updateBookingStatus(id, status, reason);
       setBookings(prev => prev.map(b => b.id === updated.id ? updated : b));
-    } catch (err) { console.error('Buyurtma holatini yangilashda xatolik:', err); }
+    } catch (err) { toast.error(err instanceof Error && err.message ? err.message : "Buyurtma holatini yangilab bo'lmadi."); }
   };
 
   const openChat = (bookingId: string) => {

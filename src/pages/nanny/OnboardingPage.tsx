@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { updateMyNannyProfile } from '../../api/nannies';
 import { SKILL_LABELS } from '../../api/nannies';
+import { Logo } from '../../components/layout/Logo';
 
 const STEPS = [
   { id: 1, icon: <User className="w-5 h-5" />,         title: 'Shaxsiy ma\'lumotlar' },
@@ -105,14 +106,11 @@ export default function OnboardingPage() {
   const progress = ((step - 1) / (STEPS.length - 1)) * 100;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-slate-50 flex flex-col items-center justify-center p-4">
+    <div className="min-h-[100dvh] bg-gradient-to-br from-brand-50 via-slate-50 to-white flex flex-col items-center justify-center p-4">
 
       {/* Logo */}
-      <div className="flex items-center gap-2 mb-8">
-        <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-purple-700 rounded-2xl flex items-center justify-center shadow-lg shadow-purple-200">
-          <HeartHandshake className="w-6 h-6 text-white" />
-        </div>
-        <span className="text-xl font-extrabold text-slate-900">Parvona</span>
+      <div className="mb-8">
+        <Logo />
       </div>
 
       <div className="w-full max-w-lg">
@@ -123,30 +121,31 @@ export default function OnboardingPage() {
             {STEPS.map(s => (
               <div key={s.id} className="flex flex-col items-center gap-1">
                 <div className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold transition-all ${
-                  step > s.id  ? 'bg-purple-600 text-white shadow-sm shadow-purple-200' :
-                  step === s.id ? 'bg-purple-600 text-white shadow-md shadow-purple-300 scale-110' :
+                  step > s.id  ? 'bg-brand-700 text-white shadow-brand-sm' :
+                  step === s.id ? 'bg-brand-700 text-white shadow-brand-md scale-110 ring-4 ring-brand-100' :
                   'bg-white border-2 border-slate-200 text-slate-400'
                 }`}>
                   {step > s.id ? <CheckCircle2 className="w-4 h-4" /> : s.icon}
                 </div>
-                <span className={`text-[10px] font-medium hidden sm:block ${step === s.id ? 'text-purple-600' : 'text-slate-400'}`}>
+                <span className={`text-[10px] font-semibold hidden sm:block ${step === s.id ? 'text-brand-700' : 'text-slate-400'}`}>
                   {s.title}
                 </span>
               </div>
             ))}
           </div>
-          <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+          <div className="w-full h-1.5 bg-slate-200/70 rounded-full overflow-hidden">
             <motion.div
-              className="h-full bg-purple-600 rounded-full"
+              className="h-full bg-brand-700 rounded-full"
               animate={{ width: `${progress}%` }}
-              transition={{ duration: 0.4 }}
+              transition={{ duration: 0.4, ease: [0.32, 0.72, 0, 1] }}
             />
           </div>
-          <p className="text-xs text-slate-400 mt-1.5 text-right">{step}/{STEPS.length} bosqich</p>
+          <p className="font-mono text-xs text-slate-500 mt-1.5 text-right">{step}/{STEPS.length} bosqich</p>
         </div>
 
         {/* Card */}
-        <div className="bg-white rounded-3xl shadow-xl shadow-slate-100 border border-slate-100 overflow-hidden">
+        <div className="p-1.5 rounded-[2.25rem] bg-brand-900/[0.045] ring-1 ring-brand-900/10">
+          <div className="bg-white rounded-[calc(2.25rem-0.375rem)] shadow-brand-md border border-slate-200/80 overflow-hidden">
           <AnimatePresence mode="wait">
             <motion.div
               key={step}
@@ -255,12 +254,12 @@ export default function OnboardingPage() {
                     disabled={geoLoading}
                     className={`w-full flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold border transition-all ${
                       form.latitude
-                        ? 'bg-blue-50 text-blue-700 border-blue-200'
-                        : 'bg-white text-slate-600 border-slate-200 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200'
+                        ? 'bg-brand-50 text-brand-800 border-brand-200'
+                        : 'bg-white text-slate-700 border-slate-200 hover:bg-brand-50 hover:text-brand-700 hover:border-brand-200'
                     } disabled:opacity-50`}
                   >
                     {geoLoading ? (
-                      <span className="w-4 h-4 border-2 border-blue-400 border-t-transparent rounded-full animate-spin" />
+                      <span className="w-4 h-4 border-2 border-brand-500 border-t-transparent rounded-full animate-spin" />
                     ) : (
                       <MapPin className="w-4 h-4" />
                     )}
@@ -359,8 +358,8 @@ export default function OnboardingPage() {
                     ))}
                   </div>
 
-                  <div className="p-4 bg-blue-50 rounded-xl border border-blue-100">
-                    <p className="text-xs text-blue-700 font-medium">
+                  <div className="p-4 bg-brand-50/80 rounded-xl border border-brand-200/70">
+                    <p className="text-xs text-brand-800 font-medium">
                       Profilingiz yuborilgandan keyin admin tomonidan tekshiriladi (1-2 ish kuni). Tasdiqlangach platformada ko'rinasiz.
                     </p>
                   </div>
@@ -396,7 +395,7 @@ export default function OnboardingPage() {
               <button
                 onClick={submit}
                 disabled={loading}
-                className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-purple-600 text-white text-sm font-semibold hover:bg-purple-700 transition-colors shadow-sm shadow-purple-200 disabled:opacity-60"
+                className="flex items-center gap-2 px-6 py-2.5 rounded-full bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800 transition-colors shadow-brand-sm disabled:opacity-60"
               >
                 {loading ? (
                   <span className="w-4 h-4 border-2 border-white/50 border-t-white rounded-full animate-spin" />
@@ -407,11 +406,12 @@ export default function OnboardingPage() {
               </button>
             )}
           </div>
+          </div>
         </div>
 
-        <p className="text-center text-xs text-slate-400 mt-6">
+        <p className="text-center text-xs text-slate-500 mt-6">
           Keyinroq to'ldirasizmi?{' '}
-          <button onClick={() => navigate('/dashboard')} className="text-purple-600 font-semibold hover:underline">
+          <button onClick={() => navigate('/dashboard')} className="text-brand-700 font-semibold hover:underline">
             O'tkazib yuborish
           </button>
         </p>

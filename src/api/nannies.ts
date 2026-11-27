@@ -50,6 +50,9 @@ export const SKILL_LABELS: Record<string, string> = {
   tutoring:      'Repetitorlik',
   special_needs: 'Maxsus ehtiyojlar',
   driving:       'Haydovchilik',
+  cleaning:      'Uy tozalash',
+  elder_care:    'Qariyalar parvarishi',
+  laundry:       'Kir yuvish va dazmol',
 };
 
 export function formatHourlyRate(rate: number): string {

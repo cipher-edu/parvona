@@ -13,11 +13,11 @@ import { getNotifications, getUnreadCount, markAllAsRead } from '../../api/notif
 import { Notification } from '../../api/types';
 
 const TYPE_COLOR: Record<string, string> = {
-  booking_confirmed: 'bg-green-100 text-green-600',
-  booking_cancelled: 'bg-red-100 text-red-600',
-  booking_started:   'bg-purple-100 text-purple-600',
-  booking_completed: 'bg-blue-100 text-blue-600',
-  new_message:       'bg-orange-100 text-orange-600',
+  booking_confirmed: 'bg-emerald-100 text-emerald-700',
+  booking_cancelled: 'bg-red-100 text-red-700',
+  booking_started:   'bg-brand-100 text-brand-700',
+  booking_completed: 'bg-indigo-100 text-indigo-700',
+  new_message:       'bg-amber-100 text-amber-800',
 };
 
 const TYPE_ICON: Record<string, React.ReactNode> = {

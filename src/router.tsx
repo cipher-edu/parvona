@@ -1,11 +1,14 @@
 import React, { lazy, Suspense } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { DashboardLayout } from './components/layout/DashboardLayout';
+import { PublicLayout } from './components/layout/PublicLayout';
 import { PageSpinner } from './components/ui/Spinner';
 import { useAuthStore } from './store/useAuthStore';
 
 // Lazy loading — production bundle splitting
-const LandingApp       = lazy(() => import('./App'));
+const LandingApp       = lazy(() => import('./pages/landing/LandingPage'));
+const ProviderPage     = lazy(() => import('./pages/provider/ProviderPage'));
+const NotFoundPage     = lazy(() => import('./pages/NotFoundPage'));
 const ParentDashboard  = lazy(() => import('./pages/parent/ParentDashboard'));
 const NannySearchPage  = lazy(() => import('./pages/parent/NannySearchPage'));
 const BookingsPage     = lazy(() => import('./pages/parent/BookingsPage'));
@@ -60,14 +63,14 @@ function DashboardIndex() {
 }
 
 export const router = createBrowserRouter([
-  // ── Landing page ─────────────────────────────────────────────────────────
+  // ── Ommaviy sayt: landing + har bir mutaxassisning UUID sahifasi ──────────
   {
     path: '/',
-    element: (
-      <Suspense fallback={<PageSpinner />}>
-        <LandingApp />
-      </Suspense>
-    ),
+    element: <PublicLayout />,
+    children: [
+      { index: true,           element: wrap(LandingApp)   },
+      { path: 'provider/:id',  element: wrap(ProviderPage) },
+    ],
   },
 
   // ── Nanny onboarding (DashboardLayout dan tashqarida) ────────────────────
@@ -113,7 +116,7 @@ export const router = createBrowserRouter([
   },
 
   // ── Catch-all ─────────────────────────────────────────────────────────────
-  { path: '*', element: <Navigate to="/" replace /> },
+  { path: '*', element: wrap(NotFoundPage) },
 ]);
 
 // Profile route — renders role-specific profile page

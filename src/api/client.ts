@@ -32,30 +32,51 @@ type RequestOptions = {
   signal?: AbortSignal;
 };
 
-async function refreshAccessToken(): Promise<string | null> {
-  const refresh = tokenStorage.getRefresh();
-  if (!refresh) return null;
+/** Sessiya tugaganda (refresh token yaroqsiz) store va UI shu hodisa orqali tozalanadi */
+export const SESSION_EXPIRED_EVENT = 'parvona:session-expired';
 
-  try {
-    const res = await fetch(`${API_BASE}/api/auth/token/refresh/`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refresh }),
-    });
-    if (!res.ok) {
-      tokenStorage.clearTokens();
-      return null;
-    }
-    const data = await res.json();
-    const access = data.data?.access || data.access;
-    if (access) {
-      localStorage.setItem(TOKEN_KEY, access);
+// Bir vaqtda kelgan bir nechta 401 uchun bitta refresh so'rovi.
+// Backendda ROTATE_REFRESH_TOKENS + BLACKLIST_AFTER_ROTATION yoqilgan, shuning uchun
+// ikkinchi parallel so'rov eski (blacklist qilingan) tokenni yuborib, sessiyani uzib qo'yardi.
+let refreshInFlight: Promise<string | null> | null = null;
+
+function refreshAccessToken(): Promise<string | null> {
+  if (refreshInFlight) return refreshInFlight;
+
+  refreshInFlight = (async () => {
+    const refresh = tokenStorage.getRefresh();
+    if (!refresh) return null;
+
+    try {
+      const res = await fetch(`${API_BASE}/api/auth/token/refresh/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh }),
+      });
+
+      if (res.status === 401 || res.status === 400) {
+        // Refresh token haqiqatan yaroqsiz — sessiya tugadi
+        tokenStorage.clearTokens();
+        window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+        return null;
+      }
+      if (!res.ok) return null; // vaqtinchalik server xatosi: tokenlarni saqlab qolamiz
+
+      const json = await res.json();
+      const payload = json.data ?? json;
+      const access: string | undefined = payload.access;
+      // Rotatsiya: server yangi refresh token ham qaytaradi, eskisi bekor bo'ladi
+      const nextRefresh: string = payload.refresh || refresh;
+      if (!access) return null;
+
+      tokenStorage.setTokens(access, nextRefresh);
       return access;
+    } catch {
+      return null; // tarmoq xatosi: tokenlar saqlanadi, keyingi urinishda qaytadan
     }
-    return null;
-  } catch {
-    return null;
-  }
+  })().finally(() => { refreshInFlight = null; });
+
+  return refreshInFlight;
 }
 
 export async function apiRequest<T = unknown>(

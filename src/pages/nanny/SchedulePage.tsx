@@ -164,8 +164,8 @@ export default function SchedulePage() {
       </div>
 
       {isNanny && (
-        <div className="mb-4 flex items-center gap-2 text-xs text-slate-500 bg-blue-50 border border-blue-100 rounded-xl px-3 py-2">
-          <Info className="w-4 h-4 text-blue-400 shrink-0" />
+        <div className="mb-4 flex items-center gap-2 text-xs text-brand-900 bg-brand-50/80 border border-brand-200/70 rounded-xl px-3.5 py-2.5">
+          <Info className="w-4 h-4 text-brand-700 shrink-0" />
           Kunni bosing — bo'sh → band → ta'til → bo'sh tsikli. O'zgarishlar saqlagunga qadar saqlanmaydi.
         </div>
       )}

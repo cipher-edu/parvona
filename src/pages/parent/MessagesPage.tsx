@@ -47,8 +47,10 @@ export default function MessagesPage() {
           } else {
             // Suhbat hali yo'q — backend dan yaratib olish
             try {
-              const conv = await getOrCreateConversation(bookingParam);
-              setConversations(prev => [conv, ...prev]);
+              await getOrCreateConversation(bookingParam);
+              // Ro'yxatni serverdan qayta olamiz: shunda barcha maydonlar (other_user...) to'liq bo'ladi
+              const fresh = await getConversations();
+              setConversations(fresh.results || []);
               setActiveBookingId(bookingParam);
             } catch { /* ignore */ }
           }
@@ -91,7 +93,7 @@ export default function MessagesPage() {
             id: data.message_id,
             sender: {
               id: data.sender_id, name: data.sender_name,
-              email: '', phone: '', photo: null,
+              email: '', phone: '', photo: null, telegram_user_id: null,
               role: 'parent', is_active: true, created_at: '',
             },
             text: data.text,
@@ -192,7 +194,7 @@ export default function MessagesPage() {
             />
           ) : (
             <div className="flex-1 overflow-y-auto divide-y divide-slate-50">
-              {filtered.map(c => (
+              {filtered.filter(c => !!c.other_user).map(c => (
                 <button
                   key={c.id}
                   onClick={() => handleSelectConv(c.booking_id)}
@@ -241,11 +243,11 @@ export default function MessagesPage() {
               {/* Header */}
               <div className="flex items-center gap-3 px-5 py-3.5 border-b border-slate-100 bg-white">
                 <div className="relative">
-                  <Avatar src={activeConv?.other_user.photo} name={activeConv?.other_user.name} size="md" />
+                  <Avatar src={activeConv?.other_user?.photo} name={activeConv?.other_user?.name} size="md" />
                   <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-green-500 rounded-full border-2 border-white" />
                 </div>
                 <div>
-                  <p className="font-semibold text-slate-900">{activeConv?.other_user.name}</p>
+                  <p className="font-semibold text-slate-900">{activeConv?.other_user?.name}</p>
                   <p className="text-xs text-green-500 font-medium">Online</p>
                 </div>
               </div>

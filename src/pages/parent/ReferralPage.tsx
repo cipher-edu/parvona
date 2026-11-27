@@ -34,8 +34,8 @@ export default function ReferralPage() {
   const shareLink = async () => {
     if (navigator.share) {
       await navigator.share({
-        title: 'Parvona — Enaga platformasi',
-        text:  `Parvona orqali ishonchli enaga toping! Mening havolam:`,
+        title: 'Parvona - Uy va oila yordamchilari platformasi',
+        text:  `Parvona orqali ishonchli mutaxassis toping. Mening havolam:`,
         url:   refLink,
       });
     } else {
@@ -51,31 +51,31 @@ export default function ReferralPage() {
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="mb-6 rounded-2xl bg-gradient-to-br from-purple-600 to-purple-800 p-6 text-white"
+        className="mb-6 rounded-3xl bg-gradient-to-br from-brand-700 to-brand-900 p-6 text-white shadow-brand-md"
       >
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center">
+          <div className="w-12 h-12 bg-white/15 rounded-2xl flex items-center justify-center">
             <Gift className="w-7 h-7 text-white" />
           </div>
           <div>
             <p className="font-bold text-lg">10,000 so'm bonus</p>
-            <p className="text-purple-200 text-sm">Har bir muvaffaqiyatli taklif uchun</p>
+            <p className="text-brand-200 text-sm">Har bir muvaffaqiyatli taklif uchun</p>
           </div>
         </div>
 
-        <p className="text-purple-100 text-sm mb-5">
+        <p className="text-brand-100 text-sm mb-5 leading-relaxed">
           Do'stingiz sizning havolangiz orqali ro'yxatdan o'tib, birinchi buyurtma berganda ikkalangiz ham bonus olasiz.
         </p>
 
         {/* Ref code display */}
         <div className="bg-white/10 rounded-xl p-3 flex items-center justify-between gap-3">
           <div>
-            <p className="text-xs text-purple-200 mb-0.5">Sizning kodingiz</p>
+            <p className="text-xs text-brand-200 mb-0.5">Sizning kodingiz</p>
             <p className="font-mono font-bold text-xl tracking-widest">{stats?.code}</p>
           </div>
           <button
             onClick={copyLink}
-            className="flex items-center gap-1.5 bg-white text-purple-700 text-sm font-semibold px-3 py-1.5 rounded-lg hover:bg-purple-50 transition-colors"
+            className="flex items-center gap-1.5 bg-white text-brand-800 text-sm font-semibold px-3 py-1.5 rounded-lg hover:bg-brand-50 transition-colors"
           >
             {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
             {copied ? 'Nusxalandi' : 'Nusxalash'}
@@ -87,10 +87,10 @@ export default function ReferralPage() {
       <div className="grid grid-cols-2 gap-4 mb-6">
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
           <Card padding="md" className="text-center">
-            <div className="w-10 h-10 bg-purple-50 rounded-xl flex items-center justify-center mx-auto mb-2">
-              <Users className="w-5 h-5 text-purple-600" />
+            <div className="w-10 h-10 bg-brand-50 rounded-xl flex items-center justify-center mx-auto mb-2">
+              <Users className="w-5 h-5 text-brand-700" />
             </div>
-            <p className="text-2xl font-extrabold text-slate-900">{stats?.total_referrals ?? 0}</p>
+            <p className="text-2xl font-extrabold font-mono tabular text-slate-900">{stats?.total_referrals ?? 0}</p>
             <p className="text-xs text-slate-500 mt-0.5">Taklif qilinganlar</p>
           </Card>
         </motion.div>
@@ -99,7 +99,7 @@ export default function ReferralPage() {
             <div className="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center mx-auto mb-2">
               <Gift className="w-5 h-5 text-emerald-600" />
             </div>
-            <p className="text-2xl font-extrabold text-slate-900">
+            <p className="text-2xl font-extrabold font-mono tabular text-slate-900">
               {((stats?.bonus_earned ?? 0) / 1000).toFixed(0)}K
             </p>
             <p className="text-xs text-slate-500 mt-0.5">Bonus (so'm)</p>
@@ -115,7 +115,7 @@ export default function ReferralPage() {
         </div>
         <div className="flex gap-2">
           <Button variant="primary" icon={copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />} onClick={copyLink} className="flex-1">
-            {copied ? 'Nusxalandi!' : 'Havolani nusxalash'}
+            {copied ? 'Nusxalandi' : 'Havolani nusxalash'}
           </Button>
           <Button variant="secondary" icon={<Share2 className="w-4 h-4" />} onClick={shareLink}>
             Ulashish

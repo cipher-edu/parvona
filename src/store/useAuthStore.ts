@@ -4,7 +4,9 @@ import { auth, db, googleProvider } from '../firebase';
 import { signInWithPopup, signOut, User as FirebaseUser } from 'firebase/auth';
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { exchangeFirebaseToken, loginWithEmail as apiLoginWithEmail, registerUser as apiRegisterUser, logout as djangoLogout, telegramAuth, verifyEmailOTP as apiVerifyEmailOTP, registerVerifyOTP as apiRegisterVerifyOTP, registerTelegramVerify as apiRegisterTelegramVerify } from '../api/auth';
-import { tokenStorage } from '../api/client';
+import { tokenStorage, SESSION_EXPIRED_EVENT } from '../api/client';
+import { getMe } from '../api/users';
+import { toast } from '../components/ui/Toast';
 import { DjangoUser } from '../api/types';
 
 interface AuthState {
@@ -19,7 +21,11 @@ interface AuthState {
   // actions
   setFirebaseUser:    (user: FirebaseUser | null) => void;
   setDjangoUser:      (user: DjangoUser | null)   => void;
-  setRole:            (role: 'parent' | 'nanny' | 'admin' | null) => void;
+  /** Qisman javobni mavjud foydalanuvchiga qo'shadi (butunlay almashtirmaydi) */
+  patchUser:          (partial: Partial<DjangoUser>) => void;
+  /** Serverdan joriy profilni olib store'ni yangilaydi (sahifani qayta yuklamasdan) */
+  refreshMe:          () => Promise<void>;
+  setRole:           (role: 'parent' | 'nanny' | 'admin' | null) => void;
   setAuthReady:       (ready: boolean) => void;
   loginWithGoogle:    () => Promise<{ needsRole: boolean }>;
   loginWithEmail:     (email: string, password: string) => Promise<void>;
@@ -46,6 +52,20 @@ export const useAuthStore = create<AuthState>()(
 
       setFirebaseUser: (user) => set({ firebaseUser: user }),
       setDjangoUser:   (user) => set({ djangoUser: user }),
+      patchUser:       (partial) => set(s => {
+        // Faqat "to'liq" foydalanuvchi bo'lsa qo'shamiz; qisman javob id/email/role'ni o'chirib yubormasin
+        const merged = { ...(s.djangoUser ?? {}), ...partial } as DjangoUser;
+        return { djangoUser: merged, role: merged.role ?? s.role };
+      }),
+      refreshMe: async () => {
+        if (!tokenStorage.getAccess() && !tokenStorage.getRefresh()) return;
+        try {
+          const me = await getMe();
+          get().patchUser(me);
+        } catch {
+          /* 401 bo'lsa client.ts sessiya tugadi hodisasini yuboradi; boshqa xatolarda joriy holat saqlanadi */
+        }
+      },
       setRole:         (role) => set({ role }),
       setAuthReady:    (ready) => set({ isAuthReady: ready }),
       clearError:      () => set({ error: null }),
@@ -202,3 +222,32 @@ export const useAuthStore = create<AuthState>()(
     }
   )
 );
+
+// ─── Sinxronlash ──────────────────────────────────────────────────────────────
+// Profil ma'lumotlari boshqa joyda (bot, boshqa qurilma, admin) o'zgarishi mumkin.
+// Shuning uchun: ilova ochilganda, va tab qayta faollashganda serverdan yangilaymiz.
+
+if (typeof window !== 'undefined') {
+  let lastSync = 0;
+  const sync = () => {
+    const now = Date.now();
+    if (now - lastSync < 30_000) return; // ko'pi bilan 30 soniyada bir marta
+    lastSync = now;
+    void useAuthStore.getState().refreshMe();
+  };
+
+  // Refresh token yaroqsiz bo'lsa — UI'ni ham chiqarib yuboramiz (aks holda
+  // sahifa "kirgan"dek turib, har bir so'rov 401 qaytaradi va qayta yuklash kerak bo'ladi)
+  window.addEventListener(SESSION_EXPIRED_EVENT, () => {
+    useAuthStore.setState({ djangoUser: null, role: null });
+    toast.info('Sessiya tugadi. Iltimos, qayta kiring.');
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') sync();
+  });
+  window.addEventListener('online', sync);
+
+  // Boshlang'ich sinxronlash (persist localStorage'dan o'qigan eskirgan nusxani yangilaydi)
+  setTimeout(sync, 0);
+}

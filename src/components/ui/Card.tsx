@@ -18,9 +18,9 @@ export function Card({ children, className = '', padding = 'md', hover = false }
   return (
     <div
       className={[
-        'bg-white rounded-3xl border border-slate-100 shadow-sm',
+        'bg-white rounded-3xl border border-slate-200/80 shadow-brand-sm',
         paddings[padding],
-        hover ? 'hover:border-purple-200 hover:shadow-md transition-all duration-200 cursor-pointer' : '',
+        hover ? 'hover:border-brand-300 hover:shadow-brand-md transition-[border-color,box-shadow] duration-200 cursor-pointer' : '',
         className,
       ].join(' ')}
     >
@@ -38,10 +38,10 @@ interface StatCardProps {
 }
 
 const statColors = {
-  purple: { icon: 'bg-purple-100 text-purple-600', trend: 'text-purple-600' },
-  green:  { icon: 'bg-green-100 text-green-600',   trend: 'text-green-600'  },
-  blue:   { icon: 'bg-sky-100 text-sky-600',        trend: 'text-sky-600'   },
-  orange: { icon: 'bg-orange-100 text-orange-600',  trend: 'text-orange-600'},
+  purple: { icon: 'bg-brand-100 text-brand-700', trend: 'text-brand-700' },
+  green:  { icon: 'bg-emerald-100/90 text-emerald-700', trend: 'text-emerald-700' },
+  blue:   { icon: 'bg-indigo-100 text-indigo-700', trend: 'text-indigo-700' },
+  orange: { icon: 'bg-amber-100 text-amber-700', trend: 'text-amber-700' },
 };
 
 export function StatCard({ label, value, icon, trend, color = 'purple' }: StatCardProps) {

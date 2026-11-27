@@ -49,12 +49,14 @@ export default function ParentDashboard() {
   return (
     <div className="p-6 lg:p-8 max-w-6xl">
       <PageHeader
-        title={`Xush kelibsiz, ${displayName.split(' ')[0]} 👋`}
-        subtitle="Farzandingiz parvarishi haqida barcha ma'lumotlar shu yerda"
+        title={`Xush kelibsiz, ${displayName.split(' ')[0]}`}
+        subtitle="Oila va uy parvarishi haqidagi barcha ma'lumotlar shu yerda"
         action={
-          <Button icon={<Search className="w-4 h-4" />} size="md">
-            <Link to="/dashboard/search">Enaga izlash</Link>
-          </Button>
+          <Link to="/dashboard/search">
+            <Button icon={<Search className="w-4 h-4" />} size="md">
+              Mutaxassis izlash
+            </Button>
+          </Link>
         }
       />
 
@@ -83,7 +85,7 @@ export default function ParentDashboard() {
           <Card padding="none">
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
               <h2 className="font-bold text-slate-900">So'nggi buyurtmalar</h2>
-              <Link to="/dashboard/bookings" className="text-sm text-purple-600 hover:text-purple-700 font-medium flex items-center gap-1">
+              <Link to="/dashboard/bookings" className="text-sm text-brand-700 hover:text-brand-800 font-semibold flex items-center gap-1">
                 Barchasi <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
@@ -104,8 +106,8 @@ export default function ParentDashboard() {
                     <Avatar src={b.nanny.photo} name={b.nanny.name} size="md" />
                     <div className="flex-1 min-w-0">
                       <p className="font-semibold text-slate-900 truncate">{b.nanny.name}</p>
-                      <p className="text-xs text-slate-500">
-                        {new Date(b.start_date).toLocaleDateString('uz-UZ')} — {new Date(b.end_date).toLocaleDateString('uz-UZ')}
+                      <p className="text-xs text-slate-500 font-mono">
+                        {new Date(b.start_date).toLocaleDateString('uz-UZ')} - {new Date(b.end_date).toLocaleDateString('uz-UZ')}
                       </p>
                     </div>
                     <div className="text-right shrink-0">
@@ -125,10 +127,10 @@ export default function ParentDashboard() {
             <h2 className="font-bold text-slate-900 mb-4">Tezkor amallar</h2>
             <div className="space-y-2">
               {[
-                { to: '/dashboard/search',    icon: <Search      className="w-5 h-5 text-purple-500" />, label: 'Enaga izlash',     desc: 'Yaqin atrofdagi enagalar' },
-                { to: '/dashboard/bookings',  icon: <Calendar    className="w-5 h-5 text-blue-500"   />, label: 'Buyurtmalarim',    desc: 'Barcha buyurtmalarni ko\'r' },
-                { to: '/dashboard/messages',  icon: <AlertCircle className="w-5 h-5 text-green-500"  />, label: 'Xabarlar',        desc: 'Enaga bilan muloqot' },
-                { to: '/dashboard/profile',   icon: <Star        className="w-5 h-5 text-orange-400" />, label: 'Profilim',        desc: 'Ma\'lumotlarni yangilash' },
+                { to: '/dashboard/search',    icon: <Search      className="w-5 h-5 text-brand-700" />, label: 'Mutaxassis izlash', desc: 'Yaqin atrofdagi mutaxassislar' },
+                { to: '/dashboard/bookings',  icon: <Calendar    className="w-5 h-5 text-indigo-700" />, label: 'Buyurtmalarim',    desc: 'Barcha buyurtmalarni ko\'r' },
+                { to: '/dashboard/messages',  icon: <AlertCircle className="w-5 h-5 text-emerald-700" />, label: 'Xabarlar',        desc: 'Enaga bilan muloqot' },
+                { to: '/dashboard/profile',   icon: <Star        className="w-5 h-5 text-sun-500" />, label: 'Profilim',        desc: 'Ma\'lumotlarni yangilash' },
               ].map(item => (
                 <Link
                   key={item.to}

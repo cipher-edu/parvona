@@ -14,7 +14,7 @@ const sizes = {
 export function Spinner({ size = 'md', className = '' }: SpinnerProps) {
   return (
     <div
-      className={`${sizes[size]} rounded-full border-slate-200 border-t-purple-600 animate-spin ${className}`}
+      className={`${sizes[size]} rounded-full border-slate-200 border-t-brand-700 animate-spin ${className}`}
       role="status"
       aria-label="Yuklanmoqda"
     />

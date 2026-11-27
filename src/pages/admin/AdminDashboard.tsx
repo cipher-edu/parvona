@@ -78,40 +78,40 @@ export default function AdminDashboard() {
       {/* Alert cards */}
       <div className="grid sm:grid-cols-3 gap-4 mb-8">
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }}>
-          <Card padding="md" className="border-orange-200 bg-orange-50">
+          <Card padding="md" className="border-amber-200/80 bg-amber-50/70">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-orange-100 rounded-xl flex items-center justify-center">
-                <ShieldCheck className="w-5 h-5 text-orange-600" />
+              <div className="w-10 h-10 bg-amber-100 rounded-xl flex items-center justify-center">
+                <ShieldCheck className="w-5 h-5 text-amber-700" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-orange-700">{s?.pending_verifications ?? 0}</p>
-                <p className="text-sm text-orange-600">Verifikatsiya kutmoqda</p>
+                <p className="text-2xl font-bold text-amber-900">{s?.pending_verifications ?? 0}</p>
+                <p className="text-sm text-amber-700">Verifikatsiya kutmoqda</p>
               </div>
             </div>
           </Card>
         </motion.div>
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.25 }}>
-          <Card padding="md" className="border-green-200 bg-green-50">
+          <Card padding="md" className="border-emerald-200/80 bg-emerald-50/70">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center">
-                <Clock className="w-5 h-5 text-green-600" />
+              <div className="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center">
+                <Clock className="w-5 h-5 text-emerald-700" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-green-700">{s?.active_bookings ?? 0}</p>
-                <p className="text-sm text-green-600">Faol buyurtmalar</p>
+                <p className="text-2xl font-bold text-emerald-900">{s?.active_bookings ?? 0}</p>
+                <p className="text-sm text-emerald-700">Faol buyurtmalar</p>
               </div>
             </div>
           </Card>
         </motion.div>
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }}>
-          <Card padding="md" className="border-blue-200 bg-blue-50">
+          <Card padding="md" className="border-brand-200/80 bg-brand-50/70">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
-                <TrendingUp className="w-5 h-5 text-blue-600" />
+              <div className="w-10 h-10 bg-brand-100 rounded-xl flex items-center justify-center">
+                <TrendingUp className="w-5 h-5 text-brand-700" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-blue-700">{s?.revenue_growth ?? 0}%</p>
-                <p className="text-sm text-blue-600">Daromad o'sishi</p>
+                <p className="text-2xl font-bold text-brand-900">{s?.revenue_growth ?? 0}%</p>
+                <p className="text-sm text-brand-700">Daromad o'sishi</p>
               </div>
             </div>
           </Card>
@@ -125,14 +125,14 @@ export default function AdminDashboard() {
           <p className="text-xs text-slate-500 mb-4">Asosiy ko'rsatkichlar</p>
           <div className="space-y-4">
             {[
-              { label: 'Faol buyurtmalar', value: s?.active_bookings ?? 0, max: s?.total_bookings || 1, color: 'bg-green-500' },
-              { label: 'Tasdiqlash kutmoqda', value: s?.pending_verifications ?? 0, max: Math.max(s?.total_nannies || 1, 1), color: 'bg-orange-500' },
-              { label: 'Bu oy yangi users', value: s?.new_users_this_month ?? 0, max: s?.total_users || 1, color: 'bg-purple-500' },
+              { label: 'Faol buyurtmalar', value: s?.active_bookings ?? 0, max: s?.total_bookings || 1, color: 'bg-emerald-600' },
+              { label: 'Tasdiqlash kutmoqda', value: s?.pending_verifications ?? 0, max: Math.max(s?.total_nannies || 1, 1), color: 'bg-amber-500' },
+              { label: 'Bu oy yangi users', value: s?.new_users_this_month ?? 0, max: s?.total_users || 1, color: 'bg-brand-600' },
             ].map(item => (
               <div key={item.label}>
                 <div className="flex justify-between text-sm mb-1.5">
                   <span className="text-slate-600">{item.label}</span>
-                  <span className="font-bold text-slate-900">{item.value}</span>
+                  <span className="font-bold font-mono tabular text-slate-900">{item.value}</span>
                 </div>
                 <div className="h-2.5 bg-slate-100 rounded-full overflow-hidden">
                   <div
@@ -150,14 +150,14 @@ export default function AdminDashboard() {
           <p className="text-xs text-slate-500 mb-4">To'lovlar statistikasi</p>
           <div className="space-y-3">
             {[
-              { label: 'Jami foydalanuvchilar', value: s?.total_users ?? 0, icon: '👥', color: 'text-purple-700 bg-purple-50' },
-              { label: 'Jami enagalar', value: s?.total_nannies ?? 0, icon: '👩', color: 'text-blue-700 bg-blue-50' },
-              { label: 'Jami buyurtmalar', value: s?.total_bookings ?? 0, icon: '📋', color: 'text-green-700 bg-green-50' },
-              { label: 'Daromad o\'sishi', value: `${s?.revenue_growth ?? 0}%`, icon: '📈', color: 'text-orange-700 bg-orange-50' },
+              { label: 'Jami foydalanuvchilar', value: s?.total_users ?? 0, icon: <Users className="w-4 h-4" />, color: 'text-brand-800 bg-brand-50' },
+              { label: 'Jami mutaxassislar', value: s?.total_nannies ?? 0, icon: <HeartHandshake className="w-4 h-4" />, color: 'text-indigo-800 bg-indigo-50' },
+              { label: 'Jami buyurtmalar', value: s?.total_bookings ?? 0, icon: <Calendar className="w-4 h-4" />, color: 'text-emerald-800 bg-emerald-50' },
+              { label: "Daromad o'sishi", value: `${s?.revenue_growth ?? 0}%`, icon: <TrendingUp className="w-4 h-4" />, color: 'text-amber-800 bg-amber-50' },
             ].map(item => (
               <div key={item.label} className={`flex items-center justify-between rounded-2xl px-4 py-3 ${item.color}`}>
-                <span className="text-sm font-medium">{item.icon} {item.label}</span>
-                <span className="font-bold">{item.value}</span>
+                <span className="text-sm font-medium inline-flex items-center gap-2.5">{item.icon} {item.label}</span>
+                <span className="font-bold font-mono tabular">{item.value}</span>
               </div>
             ))}
           </div>

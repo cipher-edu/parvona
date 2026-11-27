@@ -40,25 +40,26 @@ export function Modal({ open, onClose, title, children, size = 'md', footer }: M
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"
+            className="absolute inset-0 bg-slate-950/55 backdrop-blur-sm"
             onClick={onClose}
           />
 
           {/* Panel */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 16 }}
+            initial={{ opacity: 0, scale: 0.96, y: 14 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 16 }}
-            transition={{ type: 'spring', duration: 0.35, bounce: 0.2 }}
-            className={`relative z-10 w-full ${sizes[size]} bg-white rounded-3xl shadow-2xl overflow-hidden`}
+            exit={{ opacity: 0, scale: 0.96, y: 14 }}
+            transition={{ duration: 0.24, ease: [0.32, 0.72, 0, 1] }}
+            className={`relative z-10 w-full ${sizes[size]} bg-white rounded-[2rem] border border-slate-200/80 shadow-brand-lg overflow-hidden`}
           >
             {/* Header */}
             {title && (
               <div className="flex items-center justify-between px-6 pt-6 pb-4 border-b border-slate-100">
-                <h2 className="text-xl font-bold text-slate-900">{title}</h2>
+                <h2 className="text-xl font-extrabold tracking-tight text-slate-900">{title}</h2>
                 <button
                   onClick={onClose}
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+                  aria-label="Yopish"
+                  className="w-8 h-8 rounded-full flex items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -67,7 +68,8 @@ export function Modal({ open, onClose, title, children, size = 'md', footer }: M
             {!title && (
               <button
                 onClick={onClose}
-                className="absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors z-10"
+                aria-label="Yopish"
+                className="absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors z-10"
               >
                 <X className="w-5 h-5" />
               </button>

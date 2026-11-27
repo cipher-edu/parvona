@@ -57,7 +57,8 @@ export default function AdminSupportPage() {
           id: msg.message_id,
           sender: {
             id: msg.sender_id, name: msg.sender_name, email: '', phone: '',
-            photo: null, role: msg.sender_role as 'parent' | 'nanny' | 'admin',
+            photo: null, telegram_user_id: null,
+            role: msg.sender_role as 'parent' | 'nanny' | 'admin',
             is_active: true, created_at: '',
           },
           text: msg.text,
@@ -145,7 +146,7 @@ export default function AdminSupportPage() {
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 placeholder="Qidirish..."
-                className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-300 focus:border-transparent"
+                className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600"
               />
             </div>
           </div>
@@ -163,7 +164,7 @@ export default function AdminSupportPage() {
                   key={c.id}
                   onClick={() => handleSelectConv(c.id)}
                   className={`w-full flex items-start gap-3 px-4 py-3.5 hover:bg-slate-50 transition-colors text-left ${
-                    activeId === c.id ? 'bg-purple-50 border-r-2 border-purple-500' : ''
+                    activeId === c.id ? 'bg-brand-50 border-r-2 border-brand-600' : ''
                   }`}
                 >
                   <Avatar src={c.user.photo} name={c.user.name} size="md" />
@@ -183,12 +184,12 @@ export default function AdminSupportPage() {
                   </div>
                   <div className="flex flex-col items-end gap-1 shrink-0">
                     {c.unread_count > 0 && (
-                      <span className="bg-purple-600 text-white text-[10px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1">
+                      <span className="bg-brand-700 text-white text-[10px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1">
                         {c.unread_count}
                       </span>
                     )}
                     <Badge
-                      variant={c.status === 'open' ? 'success' : 'default'}
+                      variant={c.status === 'open' ? 'green' : 'slate'}
                       size="sm"
                     >
                       {c.status === 'open' ? 'Ochiq' : 'Yopiq'}

@@ -1,3 +1,4 @@
+import { toast } from '../../components/ui/Toast';
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Camera, ShieldCheck, Mail, Phone, User as UserIcon, Lock, Eye, EyeOff } from 'lucide-react';
@@ -9,7 +10,8 @@ import { PageSpinner } from '../../components/ui/Spinner';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { useAuth } from '../../hooks/useAuth';
 import { getMe, updateMe, uploadMyPhoto } from '../../api/users';
-import { api } from '../../api/client';
+import { api, tokenStorage } from '../../api/client';
+import { useAuthStore } from '../../store/useAuthStore';
 import { DjangoUser } from '../../api/types';
 
 interface ProfileForm {
@@ -25,6 +27,7 @@ interface PasswordForm {
 
 export default function AdminProfilePage() {
   const { djangoUser } = useAuth();
+  const patchUser = useAuthStore(s => s.patchUser);
   const [profile, setProfile]       = useState<DjangoUser | null>(null);
   const [form, setForm]             = useState<ProfileForm>({ name: '', phone: '' });
   const [pwForm, setPwForm]         = useState<PasswordForm>({ old_password: '', new_password: '', new_password2: '' });
@@ -50,7 +53,7 @@ export default function AdminProfilePage() {
         }
       })
       .finally(() => setLoading(false));
-  }, [djangoUser]);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- bir marta yuklaymiz; keyingi o'zgarishlar store orqali
 
   const showSuccessMsg = (msg: string) => {
     setSuccess(msg);
@@ -61,15 +64,16 @@ export default function AdminProfilePage() {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) {
-      alert('Rasm hajmi 5MB dan katta bo\'lishi mumkin emas');
+      toast.error('Rasm hajmi 5MB dan katta bo\'lishi mumkin emas');
       return;
     }
     setPhotoUploading(true);
     try {
-      await uploadMyPhoto(file);
-      window.location.reload();
+      const updated = await uploadMyPhoto(file);
+      setProfile(p => (p ? { ...p, ...updated } : updated));
+      patchUser(updated);
     } catch {
-      alert('Rasm yuklanmadi. Qayta urinib ko\'ring.');
+      toast.error('Rasm yuklanmadi. Qayta urinib ko\'ring.');
     } finally {
       setPhotoUploading(false);
       e.target.value = '';
@@ -82,7 +86,8 @@ export default function AdminProfilePage() {
     setError('');
     try {
       const updated = await updateMe({ name: form.name, phone: form.phone });
-      setProfile(updated);
+      setProfile(p => (p ? { ...p, ...updated } : updated));
+      patchUser(updated);
       setEditing(false);
       showSuccessMsg('Ma\'lumotlar muvaffaqiyatli saqlandi');
     } catch (e) {
@@ -104,10 +109,13 @@ export default function AdminProfilePage() {
     }
     setSavingPw(true);
     try {
-      await api.post('/api/auth/me/password/', {
+      // Server parol o'zgargach eski refresh tokenlarni bekor qiladi va joriy sessiya
+      // uchun yangi juftlik qaytaradi — saqlamasak, 30 daqiqadan keyin tizimdan chiqib ketamiz.
+      const res = await api.post<{ access?: string; refresh?: string } | undefined>('/api/auth/me/password/', {
         old_password: pwForm.old_password,
         new_password: pwForm.new_password,
       });
+      if (res?.access && res?.refresh) tokenStorage.setTokens(res.access, res.refresh);
       setPwForm({ old_password: '', new_password: '', new_password2: '' });
       showSuccessMsg('Parol muvaffaqiyatli o\'zgartirildi');
     } catch (e) {

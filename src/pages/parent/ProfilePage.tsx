@@ -1,3 +1,4 @@
+import { toast } from '../../components/ui/Toast';
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Camera, ShieldCheck, Mail, Phone, User as UserIcon, MessageCircle, Link2, Unlink } from 'lucide-react';
@@ -18,7 +19,7 @@ interface ProfileForm {
 }
 
 export default function ProfilePage() {
-  const { djangoUser, setDjangoUser } = useAuthStore();
+  const { djangoUser, patchUser } = useAuthStore();
   const [form, setForm]         = useState<ProfileForm>({ name: '', phone: '' });
   const [loading, setLoading]   = useState(true);
   const [saving, setSaving]     = useState(false);
@@ -32,24 +33,26 @@ export default function ProfilePage() {
   const [tgError, setTgError]         = useState('');
   const [tgSuccess, setTgSuccess]     = useState('');
 
+  // Fon sinxronlash (refreshMe) tahrir qilinayotgan formani o'chirib yubormasligi uchun
+  // faqat tahrir rejimida bo'lmaganda store'dan nusxa olamiz.
   useEffect(() => {
     if (!djangoUser) { setLoading(false); return; }
-    setForm({ name: djangoUser.name || '', phone: djangoUser.phone || '' });
+    if (!isEditing) setForm({ name: djangoUser.name || '', phone: djangoUser.phone || '' });
     setLoading(false);
-  }, [djangoUser]);
+  }, [djangoUser?.name, djangoUser?.phone, isEditing]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) { alert('Rasm hajmi 5MB dan oshmasin'); return; }
+    if (file.size > 5 * 1024 * 1024) { toast.error('Rasm hajmi 5MB dan oshmasin'); return; }
     setPhotoUploading(true);
     try {
       const formData = new FormData();
       formData.append('photo', file);
       const updated = await api.patch<DjangoUser>('/api/auth/me/', formData);
-      setDjangoUser(updated);
+      patchUser(updated);
     } catch {
-      alert('Rasm yuklanmadi. Qayta urinib ko\'ring.');
+      toast.error('Rasm yuklanmadi. Qayta urinib ko\'ring.');
     } finally {
       setPhotoUploading(false);
       e.target.value = '';
@@ -60,12 +63,12 @@ export default function ProfilePage() {
     setSaving(true);
     try {
       const updated = await api.patch<DjangoUser>('/api/auth/me/', { name: form.name, phone: form.phone });
-      setDjangoUser(updated);
+      patchUser(updated);
       setEditing(false);
       setSuccess(true);
       setTimeout(() => setSuccess(false), 3000);
     } catch {
-      alert('Saqlashda xatolik yuz berdi');
+      toast.error('Saqlashda xatolik yuz berdi');
     } finally {
       setSaving(false);
     }
@@ -78,7 +81,7 @@ export default function ProfilePage() {
     setTgSuccess('');
     try {
       const updated = await connectMyTelegram(tgToken.trim());
-      setDjangoUser({ ...djangoUser!, ...updated });
+      patchUser(updated);
       setTgToken('');
       setTgSuccess('Telegram muvaffaqiyatli ulandi!');
       setTimeout(() => setTgSuccess(''), 4000);
@@ -94,7 +97,7 @@ export default function ProfilePage() {
     setTgError('');
     try {
       await disconnectMyTelegram();
-      setDjangoUser({ ...djangoUser!, telegram_user_id: null });
+      patchUser({ telegram_user_id: null });
       setTgSuccess('Telegram ulanishi uzildi.');
       setTimeout(() => setTgSuccess(''), 3000);
     } catch {
@@ -187,8 +190,8 @@ export default function ProfilePage() {
       </Card>
       <Card padding="lg" className="mt-6">
         <div className="flex items-center gap-3 mb-5">
-          <div className="w-9 h-9 rounded-xl bg-blue-50 flex items-center justify-center">
-            <MessageCircle className="w-5 h-5 text-blue-500" />
+          <div className="w-9 h-9 rounded-xl bg-brand-50 flex items-center justify-center">
+            <MessageCircle className="w-5 h-5 text-brand-700" />
           </div>
           <div>
             <h3 className="text-base font-semibold text-slate-900">Telegram ulash</h3>
@@ -202,17 +205,17 @@ export default function ProfilePage() {
           </div>
         )}
         {tgSuccess && (
-          <div className="flex items-center gap-2 text-sm text-green-700 bg-green-50 border border-green-200 rounded-xl px-4 py-3 mb-4">
+          <div className="flex items-center gap-2 text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 mb-4">
             <ShieldCheck className="w-4 h-4 shrink-0" />{tgSuccess}
           </div>
         )}
 
         {djangoUser?.telegram_user_id ? (
-          <div className="flex items-center justify-between p-4 bg-blue-50 rounded-xl border border-blue-100">
+          <div className="flex items-center justify-between p-4 bg-brand-50/80 rounded-xl border border-brand-200/70">
             <div className="flex items-center gap-3">
-              <Link2 className="w-5 h-5 text-blue-500" />
+              <Link2 className="w-5 h-5 text-brand-700" />
               <div>
-                <p className="text-sm font-medium text-slate-900">Telegram ulangan ✅</p>
+                <p className="text-sm font-medium text-slate-900">Telegram ulangan ✓</p>
                 <p className="text-xs text-slate-500">ID: {djangoUser.telegram_user_id}</p>
               </div>
             </div>
@@ -224,7 +227,7 @@ export default function ProfilePage() {
           <div className="space-y-4">
             <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 text-sm text-slate-600 space-y-1.5">
               <p className="font-medium text-slate-700">Qanday ulash kerak?</p>
-              <p>1. <a href="https://t.me/Enagamuzbot" target="_blank" rel="noreferrer" className="text-blue-600 underline">@Enagamuzbot</a> ga o'ting</p>
+              <p>1. <a href="https://t.me/Enagamuzbot" target="_blank" rel="noreferrer" className="text-brand-700 font-semibold underline">@Enagamuzbot</a> ga o'ting</p>
               <p>2. <code className="bg-slate-200 px-1 rounded">/connect</code> buyrug'ini yuboring</p>
               <p>3. Tokenni quyidagi maydonga kiriting</p>
             </div>

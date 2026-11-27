@@ -35,14 +35,15 @@ export function getUserFromToken(): DjangoUser | null {
   }
 
   return {
-    id:         String(payload.user_id || ''),
-    email:      String(payload.email   || ''),
-    name:       String(payload.name    || ''),
-    role:       (payload.role as DjangoUser['role']) || 'parent',
-    phone:      '',
-    photo:      null,
-    is_active:  true,
-    created_at: '',
+    id:               String(payload.user_id || ''),
+    email:            String(payload.email   || ''),
+    name:             String(payload.name    || ''),
+    role:             (payload.role as DjangoUser['role']) || 'parent',
+    phone:            '',
+    photo:            null,
+    telegram_user_id: null,
+    is_active:        true,
+    created_at:       '',
   };
 }
 

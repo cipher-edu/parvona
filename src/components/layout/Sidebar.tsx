@@ -1,12 +1,13 @@
-import React from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   LayoutDashboard, Calendar, MessageSquare, Bell,
   Settings, LogOut, Search, TrendingUp, Clock,
-  Users, ShieldCheck, CreditCard, HeartHandshake, X, Star, LifeBuoy, Gift, Crown,
+  Users, ShieldCheck, CreditCard, HeartHandshake, X, Star, LifeBuoy, Gift, Crown, ArrowUpRight,
 } from 'lucide-react';
 import { Avatar } from '../ui/Avatar';
+import { LogoMark } from './Logo';
 import { useAuth } from '../../hooks/useAuth';
 
 interface NavItem {
@@ -88,25 +89,23 @@ function SidebarContent({ onClose, unreadNotifications = 0, pendingBookings = 0 
     <div className="flex flex-col h-full">
       {/* Logo */}
       <div className="flex items-center justify-between px-5 pt-5 pb-4">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-purple-700 rounded-xl flex items-center justify-center">
-            <HeartHandshake className="w-5 h-5 text-white" />
-          </div>
-          <span className="text-lg font-extrabold text-slate-900">Parvona</span>
+        <div className="flex items-center gap-2.5">
+          <LogoMark className="w-8 h-8" />
+          <span className="text-lg font-extrabold tracking-tight text-slate-900">Parvona</span>
         </div>
         {onClose && (
-          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors">
+          <button onClick={onClose} aria-label="Menyuni yopish" className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors">
             <X className="w-5 h-5" />
           </button>
         )}
       </div>
 
       {/* Profile card */}
-      <div className="mx-3 mb-4 p-3 bg-purple-50 rounded-2xl flex items-center gap-3">
+      <div className="mx-3 mb-4 p-3 bg-brand-50 border border-brand-200/70 rounded-2xl flex items-center gap-3">
         <Avatar src={displayPhoto} name={displayName} size="md" />
         <div className="min-w-0">
           <p className="text-sm font-semibold text-slate-900 truncate">{displayName}</p>
-          <p className="text-xs text-purple-600 font-medium">{roleLabel}</p>
+          <p className="text-xs text-brand-700 font-semibold">{roleLabel}</p>
         </div>
       </div>
 
@@ -119,9 +118,9 @@ function SidebarContent({ onClose, unreadNotifications = 0, pendingBookings = 0 
             end={item.to === '/dashboard' || item.to === '/admin'}
             onClick={onClose}
             className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 ${
+              `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors duration-150 ${
                 isActive
-                  ? 'bg-purple-600 text-white shadow-sm shadow-purple-200'
+                  ? 'bg-brand-700 text-white shadow-brand-sm'
                   : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
               }`
             }
@@ -137,11 +136,19 @@ function SidebarContent({ onClose, unreadNotifications = 0, pendingBookings = 0 
         ))}
       </nav>
 
-      {/* Logout */}
-      <div className="px-3 pb-5 pt-2">
+      {/* Logout & Saytga qaytish */}
+      <div className="px-3 pb-5 pt-2 border-t border-slate-100 space-y-1">
+        <Link
+          to="/"
+          onClick={onClose}
+          className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+        >
+          <span>Ommaviy sayt</span>
+          <ArrowUpRight className="w-4 h-4 text-slate-400" aria-hidden />
+        </Link>
         <button
           onClick={handleLogout}
-          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-red-500 hover:bg-red-50 transition-colors"
+          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 transition-colors"
         >
           <LogOut className="w-5 h-5" />
           Tizimdan chiqish
@@ -152,10 +159,17 @@ function SidebarContent({ onClose, unreadNotifications = 0, pendingBookings = 0 
 }
 
 export function Sidebar({ mobileOpen, onMobileClose, unreadNotifications, pendingBookings }: SidebarProps) {
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onMobileClose(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [mobileOpen, onMobileClose]);
+
   return (
     <>
       {/* Desktop sidebar */}
-      <aside className="hidden lg:flex flex-col w-64 shrink-0 h-screen sticky top-0 bg-white border-r border-slate-100">
+      <aside className="hidden lg:flex flex-col w-64 shrink-0 h-[100dvh] sticky top-0 bg-white border-r border-slate-200/80">
         <SidebarContent unreadNotifications={unreadNotifications} pendingBookings={pendingBookings} />
       </aside>
 
@@ -167,15 +181,15 @@ export function Sidebar({ mobileOpen, onMobileClose, unreadNotifications, pendin
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"
+              className="absolute inset-0 bg-slate-950/55 backdrop-blur-sm"
               onClick={onMobileClose}
             />
             <motion.div
-              initial={{ x: -280 }}
+              initial={{ x: -300 }}
               animate={{ x: 0 }}
-              exit={{ x: -280 }}
-              transition={{ type: 'spring', damping: 28, stiffness: 320 }}
-              className="relative z-10 w-72 h-full bg-white shadow-2xl"
+              exit={{ x: -300 }}
+              transition={{ duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
+              className="relative z-10 w-[82vw] max-w-xs h-full bg-white rounded-r-[2rem] shadow-brand-lg overflow-hidden"
             >
               <SidebarContent onClose={onMobileClose} unreadNotifications={unreadNotifications} pendingBookings={pendingBookings} />
             </motion.div>

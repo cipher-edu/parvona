@@ -15,7 +15,8 @@ export function TelegramLoginWidget({
     if (!botName || !containerRef.current) return;
     const container = containerRef.current;
 
-    (window as Record<string, unknown>)['onTelegramAuth'] = (
+    const win = window as unknown as Record<string, unknown>;
+    win['onTelegramAuth'] = (
       user: Record<string, string | number>,
     ) => { onAuth(user); };
 
@@ -29,7 +30,7 @@ export function TelegramLoginWidget({
     container.appendChild(script);
 
     return () => {
-      delete (window as Record<string, unknown>)['onTelegramAuth'];
+      delete win['onTelegramAuth'];
       if (script.parentNode === container) container.removeChild(script);
     };
   }, [botName, onAuth]);

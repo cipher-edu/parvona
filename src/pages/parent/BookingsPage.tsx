@@ -1,3 +1,4 @@
+import { toast } from '../../components/ui/Toast';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
@@ -67,8 +68,9 @@ export default function BookingsPage() {
       const updated = await updateBookingStatus(cancelId, 'cancelled', 'Ota-ona tomonidan bekor qilindi');
       setBookings(prev => prev.map(b => b.id === updated.id ? updated : b));
       setCancelId(null);
+      toast.success('Buyurtma bekor qilindi');
     } catch (err) {
-      console.error('Buyurtmani bekor qilishda xato:', err);
+      toast.error(err instanceof Error && err.message ? err.message : "Buyurtmani bekor qilib bo'lmadi. Qayta urinib ko'ring.");
     } finally {
       setCancelling(false);
     }

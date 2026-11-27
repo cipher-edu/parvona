@@ -1,3 +1,4 @@
+import { toast } from '../../components/ui/Toast';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
@@ -63,14 +64,16 @@ export default function NannyDashboard() {
     try {
       const updated = await updateBookingStatus(id, status, reason);
       setBookings(prev => prev.map(b => b.id === updated.id ? updated : b));
-    } catch { /* ignore */ }
+    } catch (err) {
+      toast.error(err instanceof Error && err.message ? err.message : "Buyurtma holatini yangilab bo'lmadi.");
+    }
   };
 
   return (
     <div className="p-6 lg:p-8 max-w-6xl">
       <PageHeader
-        title={`Xush kelibsiz, ${displayName.split(' ')[0]} 👋`}
-        subtitle={profile ? `Reytingingiz: ${parseFloat(profile.rating).toFixed(1)} ⭐ | ${profile.reviews_count} izoh` : ''}
+        title={`Xush kelibsiz, ${displayName.split(' ')[0]}`}
+        subtitle={profile ? `Reytingingiz: ${parseFloat(profile.rating).toFixed(1)} / 5.0 | ${profile.reviews_count} ta sharh` : ''}
         action={
           <Link to="/dashboard/profile">
             <Button variant="secondary" size="sm">Profilni tahrirlash</Button>
@@ -103,7 +106,7 @@ export default function NannyDashboard() {
           <Card padding="none">
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
               <h2 className="font-bold text-slate-900">Yangi so'rovlar</h2>
-              <Link to="/dashboard/bookings" className="text-sm text-purple-600 hover:text-purple-700 font-medium flex items-center gap-1">
+              <Link to="/dashboard/bookings" className="text-sm text-brand-700 hover:text-brand-800 font-semibold flex items-center gap-1">
                 Barchasi <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
@@ -121,12 +124,12 @@ export default function NannyDashboard() {
                       <Avatar src={b.parent.photo} name={b.parent.name} size="md" />
                       <div className="flex-1">
                         <p className="font-semibold text-slate-900">{b.parent.name}</p>
-                        <p className="text-xs text-slate-500">
-                          {new Date(b.start_date).toLocaleDateString('uz-UZ')} — {new Date(b.end_date).toLocaleDateString('uz-UZ')} · {b.hours_per_day} soat/kun
+                        <p className="text-xs text-slate-500 font-mono">
+                          {new Date(b.start_date).toLocaleDateString('uz-UZ')} - {new Date(b.end_date).toLocaleDateString('uz-UZ')} · {b.hours_per_day} soat/kun
                         </p>
                         <p className="text-xs text-slate-500 mt-0.5">{b.address}</p>
                       </div>
-                      <span className="text-sm font-bold text-purple-700 shrink-0">
+                      <span className="text-sm font-bold font-mono tabular text-brand-700 shrink-0">
                         {b.total_amount.toLocaleString()} so'm
                       </span>
                     </div>
@@ -163,10 +166,10 @@ export default function NannyDashboard() {
             <h2 className="font-bold text-slate-900 mb-4">Tezkor amallar</h2>
             <div className="space-y-2">
               {[
-                { to: '/dashboard/schedule', icon: <Clock       className="w-5 h-5 text-blue-500"   />, label: 'Ish jadvalim',  desc: 'Bandligingizni belgilang'    },
-                { to: '/dashboard/earnings', icon: <TrendingUp  className="w-5 h-5 text-green-500"  />, label: 'Daromadim',     desc: 'Moliyaviy hisobot'          },
-                { to: '/dashboard/messages', icon: <Users       className="w-5 h-5 text-purple-500" />, label: 'Xabarlar',      desc: 'Ota-onalar bilan muloqot'   },
-                { to: '/dashboard/profile',  icon: <Star        className="w-5 h-5 text-amber-400"  />, label: 'Profilim',      desc: 'Ko\'rish va tahrirlash'     },
+                { to: '/dashboard/schedule', icon: <Clock       className="w-5 h-5 text-indigo-700" />, label: 'Ish jadvalim',  desc: 'Bandligingizni belgilang'    },
+                { to: '/dashboard/earnings', icon: <TrendingUp  className="w-5 h-5 text-emerald-700" />, label: 'Daromadim',     desc: 'Moliyaviy hisobot'          },
+                { to: '/dashboard/messages', icon: <Users       className="w-5 h-5 text-brand-700" />, label: 'Xabarlar',      desc: 'Ota-onalar bilan muloqot'   },
+                { to: '/dashboard/profile',  icon: <Star        className="w-5 h-5 text-sun-500"  />, label: 'Profilim',      desc: 'Ko\'rish va tahrirlash'     },
               ].map(item => (
                 <Link key={item.to} to={item.to} className="flex items-center gap-3 p-3 rounded-2xl hover:bg-slate-50 transition-colors group">
                   <div className="w-10 h-10 bg-slate-100 rounded-xl flex items-center justify-center group-hover:scale-105 transition-transform">
@@ -182,8 +185,8 @@ export default function NannyDashboard() {
           </Card>
 
           {profile && (
-            <Card padding="md" className="bg-gradient-to-br from-purple-50 to-white">
-              <p className="text-xs font-semibold text-purple-600 uppercase tracking-wider mb-3">Profil ko'rsatkichlari</p>
+            <Card padding="md" className="bg-gradient-to-br from-brand-50 to-white border-brand-200/70">
+              <p className="text-xs font-semibold text-brand-700 uppercase tracking-wider mb-3">Profil ko'rsatkichlari</p>
               <div className="space-y-2.5">
                 <div className="flex justify-between text-sm">
                   <span className="text-slate-600">Reyting</span>

@@ -8,13 +8,13 @@ export interface AvailabilityDay {
 }
 
 export async function getMyAvailability(year: number, month: number): Promise<AvailabilityDay[]> {
-  return api.get<AvailabilityDay[]>('/nannies/me/availability/', { year, month });
+  return api.get<AvailabilityDay[]>('/api/nannies/me/availability/', { year, month });
 }
 
 export async function saveMyAvailability(items: AvailabilityDay[]): Promise<void> {
-  await api.post('/nannies/me/availability/', { items });
+  await api.post('/api/nannies/me/availability/', { items });
 }
 
 export async function getNannyAvailability(nannyId: string, year: number, month: number): Promise<AvailabilityDay[]> {
-  return api.get<AvailabilityDay[]>(`/nannies/${nannyId}/availability/`, { year, month });
+  return api.get<AvailabilityDay[]>(`/api/nannies/${nannyId}/availability/`, { year, month });
 }
